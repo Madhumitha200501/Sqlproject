@@ -1,0 +1,122 @@
+CREATE DATABASE food_delivery;
+use food_delivery;
+
+-- usertable_______________________________________________________________
+
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(100) UNIQUE,
+    password VARCHAR(100),
+    role ENUM('customer', 'restaurant') DEFAULT 'customer'
+);
+-- restauranttable-- __________________ 
+
+CREATE TABLE restaurants (
+    restaurant_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    location VARCHAR(200)
+);
+menu-- ___________
+
+CREATE TABLE menu_items (
+    item_id INT AUTO_INCREMENT PRIMARY KEY,
+    restaurant_id INT,
+    item_name VARCHAR(100),
+    price DECIMAL(10,2),
+
+    FOREIGN KEY (restaurant_id) REFERENCES restaurants(restaurant_id)
+);
+
+CREATE TABLE orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    restaurant_id INT,
+    order_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status ENUM('Placed', 'Preparing', 'Out for Delivery', 'Delivered') DEFAULT 'Placed',
+
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (restaurant_id) REFERENCES restaurants(restaurant_id)
+);
+
+CREATE TABLE order_items (
+    order_item_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT,
+    item_id INT,
+    quantity INT,
+
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (item_id) REFERENCES menu_items(item_id)
+);
+
+INSERT INTO users (name, email, password, role) VALUES
+('Madhu', 'madhu@gmail.com', '12345', 'customer'),
+('ABC Restaurant', 'abc@food.com', 'rest123', 'restaurant');
+INSERT INTO users (name, email, password, role) VALUES
+('Amith', 'amith@gmail.com', '54321', 'customer'),
+('Omesh', 'Omesh@gmail.com', '20200', 'customer'),
+('Ram', 'ram@gmail.com', '78906', 'customer'),
+('Dhoni', 'dhoni@gmail.com', '78345', 'customer');
+
+INSERT INTO restaurants (name, location) VALUES
+('ABC Restaurant', 'Chennai'),
+('Spice Hub', 'Bangalore');
+
+INSERT INTO menu_items (restaurant_id, item_name, price) VALUES
+(1, 'Burger', 120.00),
+(1, 'Pizza', 250.00),
+(2, 'Fried Rice', 150.00);
+
+INSERT INTO orders (user_id, restaurant_id, status) VALUES
+(1, 1, 'Placed');
+
+INSERT INTO order_items (order_id, item_id, quantity) VALUES
+(1, 1, 2),
+(1, 2, 1);
+SELECT * FROM users;
+SELECT item_name, price FROM menu_items WHERE restaurant_id = 2;
+
+SELECT * FROM orders;
+
+SELECT o.order_id, u.name AS customer, r.name AS restaurant, 
+       mi.item_name, oi.quantity, o.status
+FROM orders o
+JOIN users u ON o.user_id = u.user_id
+JOIN restaurants r ON o.restaurant_id = r.restaurant_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN menu_items mi ON oi.item_id = mi.item_id;
+
+UPDATE orders
+SET status = 'Deliverd'
+WHERE order_id = 2;
+
+UPDATE menu_items
+SET price = 200.00
+WHERE item_id = 2;
+
+DELETE FROM menu_items
+WHERE item_id = 3;
+
+DELETE FROM order_items
+WHERE order_item_id = 2;
+
+SHOW TABLES;
+
+DESCRIBE users;
+DESCRIBE restaurants;
+DESCRIBE menu_items;
+DESCRIBE orders;
+DESCRIBE order_items;
+
+SELECT * FROM users;
+SELECT * FROM restaurants;
+SELECT * FROM menu_items;
+
+
+
+
+
+
+
+
+
